@@ -11,8 +11,8 @@
     /* ===== NAVBAR UTAMA ===== */
     body {
       margin: 0;
-font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
-             "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;      overflow-x: hidden;
+      font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;      overflow-x: hidden;
     }
 
     .navbar {
@@ -141,60 +141,60 @@ font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
     }
 
     /* ===== RESPONSIVE - 425px ===== */
-@media (max-width: 435px) {
-  .navbar {
-    justify-content: center;
-  }
+    @media (max-width: 435px) {
+      .navbar {
+        justify-content: center;
+      }
 
-  .nav-right {
-    gap: 3rem;
-  }
+      .nav-right {
+        gap: 3rem;
+      }
 
-  .nav-center {
-    position: fixed;
-    top: 80px;                    /* FIX: selalu berada di bawah navbar */
-    left: 0;
-    width: 100%;
-    background: #fff;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    
-        align-items: center;
-    text-align: center;
+      .nav-center {
+        position: fixed;
+        top: 80px;                    /* FIX: selalu berada di bawah navbar */
+        left: 0;
+        width: 100%;
+        background: #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        
+            align-items: center;
+        text-align: center;
 
-    max-height: 0;               /* Kondisi awal tertutup */
-    overflow: hidden;
-    opacity: 0;
+        max-height: 0;               /* Kondisi awal tertutup */
+        overflow: hidden;
+        opacity: 0;
 
-    transition: max-height 1s ease, opacity 0.5s ease, padding 0.5s ease;
-  }
+        transition: max-height 1s ease, opacity 0.5s ease, padding 0.5s ease;
+      }
 
-  .nav-center.active {
-    max-height: 250px;           /* Saat aktif → muncul ke bawah */
-    opacity: 1;
-    padding: 1rem 0;
-  }
+      .nav-center.active {
+        max-height: 250px;           /* Saat aktif → muncul ke bawah */
+        opacity: 1;
+        padding: 1rem 0;
+      }
 
-  .hamburger {
-    display: block;
-    cursor: pointer;
-  }
+      .hamburger {
+        display: block;
+        cursor: pointer;
+      }
 
-  .logo-icon {
-    display: none;
-  }
+      .logo-icon {
+        display: none;
+      }
 
-  .search-icon {
-    font-size: 0.5rem;
-  }
+      .search-icon {
+        font-size: 0.5rem;
+      }
 
-  .search-container input {
-    width: 100px;
-    font-size: 1rem;
-  }
-}
+      .search-container input {
+        width: 100px;
+        font-size: 1rem;
+      }
+    }
 
   </style>
 </head>
@@ -207,21 +207,23 @@ font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
     </div>
 
     <!-- Menu Tengah -->
-<ul class="nav-center text-uppercase" id="nav-menu">
-    <li><a href="{{ url('/') }}">{{ __('Home') }}</a></li>
-    <li><a href="{{ route('product.page') }}">{{ __('Product') }}</a></li>
-    <li><a href="{{ url('/') }}#footer">{{ __('Contact') }}</a></li>
-    <li><a href="{{ route('login.page') }}">{{ __('Account') }}</a></li>
-</ul>
+    <ul class="nav-center text-uppercase" id="nav-menu">
+        <li><a href="{{ url('/') }}">{{ __('HOME') }}</a></li>
+        <li><a href="{{ route('product.page') }}">{{ __('PRODUCT') }}</a></li>
+        <li><a href="{{ url('/') }}#footer">{{ __('CONTACT') }}</a></li>
+        <li>
+            @if(Auth::check())
+                <a href="{{ route('user.page') }}">ACCOUNT</a>
+            @else
+                <a href="{{ route('login.page') }}">ACCOUNT</a>
+            @endif
+        </li>
+    </ul>
 
 
     <!-- Bagian Kanan -->
     <div class="nav-right">
-    <a href="{{ route('cart.page') }}" class="btn">
-        <img src="{{ asset('images/cart.png') }}" 
-            alt="Cart" 
-            style="width: 24px; height: 24px; object-fit: contain;">
-    </a>
+      <a href="{{ route('cart.page') }}" class="btn"> <img src="{{ asset('images/cart.png') }}" alt="Cart" style="width: 24px; height: 24px; object-fit: contain;"> </a>
       
       <div class="inputBox_container">
         <svg class="search_icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" alt="search icon">

@@ -39,6 +39,49 @@ body {
     text-align: center;
 }
 
+.password-rules-box {
+    background: #f8f9fa;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 1px solid #e3e6ea;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.password-rules-box .rule {
+    margin: 4px 0;
+    color: #b40000;        /* merah lembut */
+    font-size: 13px;
+}
+
+.password-rules-box .rule.valid {
+    color: #0a8a2a;        /* hijau elegan */
+    font-weight: 600;
+}
+
+.password-rules-box .rule.valid::before {
+    content: "✔ ";
+}
+
+.password-rules-box .rule::before {
+    content: "✖ ";
+}
+
+.text-error {
+    color: #d9534f;       /* merah bootstrap */
+    font-size: 13px;
+    margin-top: 5px;
+    display:block;
+}
+
+.error-text-uname {
+    color: #d9534f;          /* merah yang lebih soft */
+    font-size: 13px;         /* kecil */
+    margin-top: 5px;         /* sedikit jarak dari input */
+    display: block;          /* supaya pindah baris */
+}
+
 .brand {
     color: var(--main-color);
     font-size: 32px;
@@ -66,6 +109,24 @@ label {
     margin-left: 2px;
 }
 
+.label-uname {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-dark);
+    margin-top: 20px;
+    margin-bottom: 5px;
+    margin-left: 2px;
+}
+
+.label-password {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-dark);
+    margin-top: 20px;
+    margin-bottom: 5px;
+    margin-left: 2px;
+}
+
 input {
     padding: 12px;
     border-radius: 8px;
@@ -73,6 +134,38 @@ input {
     margin-bottom: 20px;
     outline: none;
     transition: 0.3s;
+}
+
+.input-form-uname{
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 0px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-form-email{
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 0px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-form-confpw{
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    margin-bottom: 0px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-error {
+    margin-bottom: 5px !important;   /* Menghilangkan jarak 20px */
+    border-color: #d9534f !important;
 }
 
 input:focus {
@@ -135,7 +228,7 @@ input:focus {
 .btn-google {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: center; /* logo & teks mulai dari kiri */
     border: 1px solid #ddd;
     border-radius: 8px;
     padding: 10px;
@@ -144,6 +237,8 @@ input:focus {
     transition: 0.3s;
     gap: 10px;
     width: 100%;
+        text-decoration: none; 
+    color: inherit;    
 }
 
 .btn-google:hover {
@@ -152,6 +247,11 @@ input:focus {
 
 .btn-google img {
     width: 20px;
+    margin-left: 0;
+}
+
+.btn-google span {
+    text-align: center ;
 }
 
 .signup-text {
@@ -171,6 +271,7 @@ input:focus {
     display: flex;
     justify-content: space-between;
     gap: 10px;
+    margin-top: 20px;
 }
 
 .button-group .btn {

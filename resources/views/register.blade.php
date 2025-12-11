@@ -17,39 +17,93 @@
         <p class="subtitle">{{ __('Daftar untuk membuat akun baru') }}</p>
 
         <!-- Form register -->
-        <form id="registerForm">
-            <label for="fullname">{{ __('Nama Lengkap') }}</label>
-            <input type="text" id="fullname" placeholder="{{ __('Masukkan nama lengkap') }}" required />
+        <form action="{{ route('register.process') }}" method="POST">
+            @csrf
 
-            <label for="email">{{ __('Email') }}</label>
-            <input type="email" id="email" placeholder="{{ __('Masukkan email') }}" required />
+            <label for="fullname">Nama Lengkap</label>
+            <input type="text" id="fullname" name="fullname" required>
 
-            <label for="username">{{ __('Username') }}</label>
-            <input type="text" id="username" placeholder="{{ __('Masukkan username') }}" required />
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required class="input-form-email">
 
-            <label for="password">{{ __('Kata Sandi') }}</label>
-            <input type="password" id="password" placeholder="{{ __('Masukkan kata sandi') }}" required />
+            @if ($errors->has('email'))
+                <p class="text-error">{{ $errors->first('email') }}</p>
+            @endif
 
-            <label for="confirm-password">{{ __('Konfirmasi Kata Sandi') }}</label>
-            <input type="password" id="confirm-password" placeholder="{{ __('Ulangi kata sandi') }}" required />
+            <label for="username" class="label-uname">Username</label>
+            <input type="text" id="username" name="username" required class="input-form-uname">
+
+            @if ($errors->has('username'))
+                <p class="text-error">{{ $errors->first('username') }}</p>
+            @endif
+
+            <label for="password" class="label-password">Kata Sandi</label>
+            <input type="password" id="password" name="password" required>
+
+            <!-- Password Rules UI -->
+                <div class="password-rules-box">
+                    <p class="rule" id="rule-length"> Minimal 8 karakter</p>
+                    <p class="rule" id="rule-lower"> Mengandung huruf kecil</p>
+                    <p class="rule" id="rule-upper"> Mengandung huruf besar</p>
+                    <p class="rule" id="rule-number"> Mengandung angka</p>
+                    <p class="rule" id="rule-symbol"> Mengandung simbol (@ # $ % ^ & * ( ) _ + - = { } [ ] ; : " ' < > ? / \ | , . !)</p>
+                </div>
+
+            <label for="password_confirmation">Konfirmasi Kata Sandi</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" required class="input-form-confpw">
+
+            @if ($errors->has('password'))
+                <p class="text-error">{{ $errors->first('password') }}</p>
+            @endif
 
             <div class="button-group">
-                <button type="submit" class="btn register-btn">{{ __('Daftar') }}</button>
-                <button type="button" class="btn login-btn" onclick="window.location.href='login'">{{ __('Login') }}</button>
+                <button type="submit" class="btn register-btn">Daftar</button>
+                <button type="button" class="btn login-btn" onclick="window.location.href='{{ route('login.page') }}'">Login</button>
             </div>
         </form>
 
         <div class="divider"><span>{{ __('atau') }}</span></div>
 
         <!-- Tombol Daftar dengan Google -->
-        <div id="g_id_onload" data-client_id="476359365013-9gp1072u5ljsahdrk5p0d8rnpghn4llh.apps.googleusercontent.com"
-            data-context="signup" data-ux_mode="popup" data-callback="handleCredentialResponse">{{ __('') }}</div>
-
-        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
-            data-text="signup_with" data-size="large" data-logo_alignment="left">{{ __('') }}</div>
+        <a href="{{ route('google.redirect') }}" class="btn-google">
+            <img src="https://developers.google.com/identity/images/g-logo.png">
+        <span>Daftar dengan Google</span>
+        </a>
     </div>
 
-    <script src="{{ asset('js/register.js') }}"></script>
+    <!-- SWEETALERT ERROR -->
+    @if ($errors->any())
+        <script>
+            Swal.fire({
+                title: "Validasi Gagal",
+                html: `
+                    <ul style="text-align:left">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                `,
+                icon: "error",
+                confirmButtonColor: "#d33",
+            });
+        </script>
+    @endif
+
+    <!-- SWEETALERT SUCCESS (Setelah Register) -->
+    @if (session('success'))
+        <script>
+            Swal.fire({
+                title: "Berhasil!",
+                text: "{{ session('success') }}",
+                icon: "success",
+                confirmButtonColor: "#3aaaf9",
+            }).then(() => {
+                window.location.href = "{{ route('login.page') }}";
+            });
+        </script>
+    @endif
 </body>
+
+<script src="{{ asset('js/register.js') }}"></script>
 
 </html>

@@ -1,21 +1,28 @@
-document.getElementById("registerForm").addEventListener("submit", function (e) {
-  e.preventDefault();
+const passwordInput = document.getElementById("password");
 
-  const fullname = document.getElementById("fullname").value;
-  const email = document.getElementById("email").value;
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirm-password").value;
+const ruleLength = document.getElementById("rule-length");
+const ruleLower  = document.getElementById("rule-lower");
+const ruleUpper  = document.getElementById("rule-upper");
+const ruleNumber = document.getElementById("rule-number");
+const ruleSymbol = document.getElementById("rule-symbol");
 
-  if (password !== confirmPassword) {
-    alert("Kata sandi tidak cocok!");
-    return;
-  }
+// Regex simbol lengkap
+const symbolRegex = /[!@#$%^&*()_\-+=\[\]{};:'"\\|,.<>\/?]/;
 
-  // Simpan sementara ke localStorage
-  const userData = { fullname, email, username, password };
-  localStorage.setItem("userData", JSON.stringify(userData));
+passwordInput.addEventListener("input", () => {
+    const pwd = passwordInput.value;
 
-  alert("Pendaftaran berhasil! Silakan login.");
-  window.location.href = "login.html";
+    updateRule(ruleLength, pwd.length >= 8);
+    updateRule(ruleLower, /[a-z]/.test(pwd));
+    updateRule(ruleUpper, /[A-Z]/.test(pwd));
+    updateRule(ruleNumber, /[0-9]/.test(pwd));
+    updateRule(ruleSymbol, symbolRegex.test(pwd));
 });
+
+function updateRule(element, isValid) {
+    if (isValid) {
+        element.classList.add("valid");
+    } else {
+        element.classList.remove("valid");
+    }
+}

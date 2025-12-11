@@ -32,13 +32,7 @@
             padding-top: 100px;
         }
     </style>
-</head>
-
-<body>
-
-    @include('partials.navbar')
-
-    <style>
+        <style>
         .container {
             width: 90%;
         }
@@ -274,187 +268,9 @@
             background: #333;
         }
 
-        .address-box {
-            margin-top: 20px;
-            background: #fff;
-            border-radius: 20px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-        }
-
-        /* HEADER */
-        .address-header {
-            padding: 16px 20px;
-            display: flex;
-            justify-content: space-between;
-            font-weight: 600;
-            font-size: 16px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .address-header .arrow {
-            transition: transform 0.3s;
-        }
-
-        .address-header.active .arrow {
-            transform: rotate(180deg);
-        }
-
-        /* FORM (disembunyikan awalnya) */
-        .address-form {
-            padding: 0 20px;
-            padding-bottom: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.45s ease;
-        }
-
-        .address-form.show {
-            max-height: 1200px;
-            padding: 20px 20px 20px;
-            /* cukup besar untuk seluruh form */
-        }
-
-        .address-form label {
-            font-weight: 600;
-            font-size: 15px;
-            margin-bottom: -6px;
-        }
-
-        .address-form input,
-        .address-form select {
-            padding: 12px;
-            width: 100%;
-            border-radius: 12px;
-            border: 1px solid #ddd;
-            font-size: 15px;
-            outline: none;
-        }
+    
 
 
-        .btn-submit {
-            background: #f36f21;
-            color: #fff;
-            padding: 14px;
-            border-radius: 12px;
-            border: none;
-            font-size: 16px;
-            margin-top: 5px;
-        }
-
-        /* BOX UTAMA */
-        .shipping-box {
-            background: #fff;
-            border-radius: 14px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.06);
-            margin-top: 20px;
-            overflow: hidden;
-        }
-
-        /* HEADER */
-        .shipping-header {
-            padding: 15px 18px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .shipping-header .arrow-ship {
-            transition: 0.3s;
-        }
-
-        .shipping-header.active .arrow-ship {
-            transform: rotate(180deg);
-        }
-
-        /* OPSI (Tersembunyi awalnya) */
-        .shipping-options {
-            padding: 0 15px;
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.45s ease, padding 0.3s ease;
-        }
-
-        /* Ketika terbuka */
-        .shipping-options.show {
-            max-height: 1000px;
-            padding: 15px;
-        }
-
-        /* Desain kartu tetap sama seperti punya Anda */
-        .ship-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px;
-            background: #fafafa;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            border: 1px solid #e4e4e4;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .ship-card:hover {
-            background: #f1f1f1;
-        }
-
-        .ship-card input {
-            transform: scale(1.2);
-            margin-right: 12px;
-        }
-
-        .ship-info {
-            flex: 1;
-            margin-left: 10px;
-        }
-
-        .ship-title {
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .ship-desc {
-            font-size: 13px;
-            color: #777;
-        }
-
-        .ship-price {
-            font-weight: 600;
-            font-size: 15px;
-            white-space: nowrap;
-        }
-
-
-        .address-summary {
-            background: #fff;
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 8px;
-        }
-
-        .address-summary button {
-            margin-top: 10px;
-            padding: 8px 14px;
-            background: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .address-summary button:hover {
-            background: #0056b3;
-        }
 
         /* ============================
    SUPER SMALL DEVICES (≤ 360px)
@@ -593,8 +409,13 @@
             }
         }
     </style>
+</head>
 
-    <body>
+<body>
+
+    @include('partials.navbar')
+
+
         <main>
 
             <div class="container">
@@ -607,164 +428,71 @@
                 </div>
 
 
-                <div class="cart-item" data-price="250000" data-weight="3.84">
+                @if ($cart && $cart->items->count() > 0)
+                    @foreach ($cart->items as $item)
+                        @php
+                            $product = $item->product;
+                            $subtotal = $item->price * $item->quantity;
+                        @endphp
 
-                    <img src="{{ asset('images/new_product_img_1.jpg') }}" alt="Kursi">
+                        <div class="cart-item" data-price="{{ $item->price }}">
 
-                    <div class="info">
-                        <h3>Kursi</h3>
-                        <p>kursi<br>Berat paket: 3.84 kg<br>Total berat paket: 7.68 kg</p>
-                        <div class="item-price">Rp 250.000</div>
-                    </div>
+                            <!-- GAMBAR PRODUK -->
+                            <img src="{{ asset($product->gambar) }}" alt="{{ $product->nama_produk }}">
 
-                    <!-- QTY -->
-                    <div class="qty-control">
-                        <button class="btn-minus">−</button>
-                        <span class="qty">2</span>
-                        <button class="btn-plus">+</button>
-                    </div>
+                            <!-- INFO PRODUK -->
+                            <div class="info">
+                                <h3>{{ $product->nama_produk }}</h3>
+                                <p>{{ $product->jenis_kayu}}</p>
+                                <div class="item-price">
+                                    Rp {{ number_format($product->harga, 0, ',', '.') }}
+                                </div>
+                            </div>
 
-                    <!-- SUBTOTAL + DELETE -->
-                    <div class="subtotal-area">
-                        <div class="subtotal">Rp 500.000</div>
-                        <!-- ICON DELETE -->
+                            <!-- QTY CONTROL -->
+                            <div class="qty-control">
+                                <button class="btn-minus">−</button>
+                                <span class="qty">{{ $item->quantity }}</span>
+                                <button class="btn-plus">+</button>
+                            </div>
 
-                        <button class="delete-button" type="button" onclick="removeItem()">
-                            <span class="button__text">Delete</span>
-                            <span class="button__icon">
-                                <svg class="svg" height="512" viewBox="0 0 512 512" width="512"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        d="M112,112l20,320c.95,18.49,14.4,32,32,32H348c17.67,0,30.87-13.51,32-32l20-320"
-                                        style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px">
-                                    </path>
-                                    <line
-                                        style="stroke:#fff;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px"
-                                        x1="80" x2="432" y1="112" y2="112"></line>
-                                    <path d="M192,112V72h0a23.93,23.93,0,0,1,24-24h80a23.93,23.93,0,0,1,24,24h0v40"
-                                        style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px">
-                                    </path>
-                                    <line
-                                        style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"
-                                        x1="256" x2="256" y1="176" y2="400"></line>
-                                    <line
-                                        style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"
-                                        x1="184" x2="192" y1="176" y2="400"></line>
-                                    <line
-                                        style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"
-                                        x1="328" x2="320" y1="176" y2="400"></line>
-                                </svg>
-                            </span>
-                        </button>
-                    </div>
+                            <!-- SUBTOTAL & DELETE -->
+                            <div class="subtotal-area">
+                                <div class="subtotal">
+                                    Rp {{ number_format($subtotal, 0, ',', '.') }}
+                                </div>
+
+                                <button class="delete-button btn-delete" data-id="{{ $item->id }}">
+                                    <span class="button__text">Delete</span>
+                                    <span class="button__icon">
+                                        <svg class="svg" height="512" viewBox="0 0 512 512" width="512"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M112,112l20,320c.95,18.49,14.4,32,32,32H348c17.67,0,30.87-13.51,32-32l20-320"
+                                                style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"/>
+                                            <line style="stroke:#fff;stroke-linecap:round;stroke-miterlimit:10;stroke-width:32px"
+                                                x1="80" x2="432" y1="112" y2="112"/>
+                                            <path d="M192,112V72h0a23.93,23.93,0,0,1,24-24h80a23.93,23.93,0,0,1,24,24h0v40"
+                                                style="fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:32px"/>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+
+                        </div>
+                    @endforeach
+                @else
+                    <p style="text-align:center; margin-top:30px; font-size:18px;">
+                        Keranjang anda masih kosong.
+                    </p>
+                @endif
+
+                <div style="margin-top:20px; font-size:18px; font-weight:bold;">
+                    Total: <span id="floatingTotal">Rp 0</span>
                 </div>
 
-                <div class="address-box">
-
-                    <!-- HEADER -->
-                    <div class="address-header" onclick="toggleAddress()">
-                        <span>Tambah Alamat Baru</span>
-                        <span class="arrow">▼</span>
-                    </div>
-
-                    <!-- FORM DI DALAM BOX YANG SAMA -->
-                    <div class="address-form" id="addressForm">
-
-                        <label>Label Alamat</label>
-                        <input type="text" id="label_alamat" placeholder="Rumah / Kos / Kantor">
-
-                        <small>Beri label alamat untuk memudahkan anda memilih alamat</small>
-
-                        <label>Provinsi</label>
-                        <select id="provinsi"></select>
-
-                        <label>Kabupaten / Kota</label>
-                        <select id="kabupaten"></select>
-
-                        <label>Kecamatan</label>
-                        <select id="kecamatan"></select>
-
-                        <label>Kelurahan</label>
-                        <select id="kelurahan"></select>
-
-                        <label>Alamat</label>
-                        <input type="text" id="alamat" placeholder="Nama jalan, RT/RW, patokan">
-
-                        <label>Nama Penerima</label>
-                        <input type="text" id="nama">
-
-                        <label>No Handphone</label>
-                        <input type="text" id="nohp">
-
-                        <button class="btn-submit">Simpan Alamat</button>
-
-                    </div>
-
-                </div>
-
-
-                <div class="address-summary" style="display:none;">
-                    <div id="summary-text"></div>
-                    <button class="btn-edit">Ubah Alamat</button>
-                </div>
-
-                <div class="shipping-box">
-
-                    <!-- HEADER -->
-                    <div class="shipping-header" onclick="toggleShipping()">
-                        <span>Pilih Layanan Pengiriman</span>
-                        <span class="arrow-ship">▼</span>
-                    </div>
-
-                    <!-- OPSI PENGIRIMAN -->
-                    <div class="shipping-options" id="shippingOptions">
-
-                        <!-- JNT Cargo -->
-                        <label class="ship-card">
-                            <input type="radio" name="shipping" value="jnt_cargo" data-price="25000">
-                            <div class="ship-info">
-                                <div class="ship-title">JNT Cargo</div>
-                                <div class="ship-desc">Estimasi 2-4 hari</div>
-                            </div>
-                            <div class="ship-price">Rp 25.000</div>
-                        </label>
-
-                        <!-- JNE REG -->
-                        <label class="ship-card">
-                            <input type="radio" name="shipping" value="jne_reg" data-price="18000">
-                            <div class="ship-info">
-                                <div class="ship-title">JNE Regular</div>
-                                <div class="ship-desc">Estimasi 2-3 hari</div>
-                            </div>
-                            <div class="ship-price">Rp 18.000</div>
-                        </label>
-
-                        <!-- SiCepat -->
-                        <label class="ship-card">
-                            <input type="radio" name="shipping" value="sicepat_reg" data-price="15000">
-                            <div class="ship-info">
-                                <div class="ship-title">SiCepat Regular</div>
-                                <div class="ship-desc">Estimasi 1-2 hari</div>
-                            </div>
-                            <div class="ship-price">Rp 15.000</div>
-                        </label>
-
-                        <!-- AnterAja -->
-                        <label class="ship-card">
-                            <input type="radio" name="shipping" value="anteraja_reg" data-price="17000">
-                            <div class="ship-info">
-                                <div class="ship-title">AnterAja Regular</div>
-                                <div class="ship-desc">Estimasi 2-3 hari</div>
-                            </div>
-                            <div class="ship-price">Rp 17.000</div>
-                        </label>
-
-                    </div>
-
-                </div>
-
-
-                <button class="checkout-btn">Checkout</button>
+        <button class="checkout-btn" onclick="window.location.href='{{ route('checkout.page') }}'">
+            Checkout
+        </button>
 
 
 
@@ -774,61 +502,6 @@
             </div>
 
         </main>
-        <script>
-            // Ambil Provinsi
-            fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
-                .then(res => res.json())
-                .then(data => {
-                    let provinsi = document.getElementById("provinsi");
-                    provinsi.innerHTML = "<option value=''>Pilih Provinsi</option>";
-                    data.forEach(p => {
-                        provinsi.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-                    });
-                });
-
-            // On Change Provinsi => Load Kabupaten
-            document.getElementById("provinsi").addEventListener("change", function () {
-                let provID = this.value;
-                fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provID}.json`)
-                    .then(res => res.json())
-                    .then(data => {
-                        let kab = document.getElementById("kabupaten");
-                        kab.innerHTML = "<option value=''>Pilih Kabupaten/Kota</option>";
-                        data.forEach(k => {
-                            kab.innerHTML += `<option value="${k.id}">${k.name}</option>`;
-                        });
-                    });
-            });
-
-            // On Change Kabupaten => Load Kecamatan
-            document.getElementById("kabupaten").addEventListener("change", function () {
-                let kabID = this.value;
-                fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabID}.json`)
-                    .then(res => res.json())
-                    .then(data => {
-                        let kec = document.getElementById("kecamatan");
-                        kec.innerHTML = "<option value=''>Pilih Kecamatan</option>";
-                        data.forEach(c => {
-                            kec.innerHTML += `<option value="${c.id}">${c.name}</option>`;
-                        });
-                    });
-            });
-
-            // On Change Kecamatan => Load Kelurahan
-            document.getElementById("kecamatan").addEventListener("change", function () {
-                let kecID = this.value;
-                fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecID}.json`)
-                    .then(res => res.json())
-                    .then(data => {
-                        let kel = document.getElementById("kelurahan");
-                        kel.innerHTML = "<option value=''>Pilih Kelurahan</option>";
-                        data.forEach(d => {
-                            kel.innerHTML += `<option value="${d.id}">${d.name}</option>`;
-                        });
-                    });
-            });
-        </script>
-
         <script>
 
             // format angka → Rupiah
@@ -864,48 +537,89 @@
 
             // - qty
             document.addEventListener("click", e => {
-                if (e.target.classList.contains("btn-minus")) {
-                    let item = e.target.closest(".cart-item");
-                    let qty = item.querySelector(".qty");
-                    let current = parseInt(qty.innerText);
+            if (e.target.classList.contains("btn-plus") || e.target.classList.contains("btn-minus")) {
 
-                    if (current > 1) {
-                        qty.innerText = current - 1;
+                let item = e.target.closest(".cart-item");
+                let qtySpan = item.querySelector(".qty");
+                let currentQty = parseInt(qtySpan.innerText);
+                let itemId = item.querySelector(".delete-button").dataset.id; // ID cart item
 
-                        let price = parseInt(item.dataset.price);
-                        item.querySelector(".subtotal").innerText = formatRupiah(price * qty.innerText);
+                let price = parseInt(item.dataset.price);
 
-                        updateTotal();
-                    }
+                // update qty UI
+                if (e.target.classList.contains("btn-plus")) {
+                    currentQty++;
+                } else if (e.target.classList.contains("btn-minus") && currentQty > 1) {
+                    currentQty--;
                 }
-            });
+
+                qtySpan.innerText = currentQty;
+                item.querySelector(".subtotal").innerText = formatRupiah(price * currentQty);
+                updateTotal();
+
+                // ====== KIRIM PERUBAHAN KE SERVER ======
+                fetch("{{ route('cart.update') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                    },
+                    body: JSON.stringify({
+                        item_id: itemId,
+                        quantity: currentQty
+                    })
+                })
+                .then(res => res.json())
+                .then(res => {
+                    if (!res.success) {
+                        alert("Gagal update jumlah item");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                });
+            }
+        });
+
 
             // saat halaman pertama kali dibuka
             updateTotal();
 
         </script>
         <script>
-            document.addEventListener("click", e => {
+            document.addEventListener("click", function (e) {
 
-                // Cek apakah tombol delete ditekan
-                if (e.target.closest(".delete-button")) {
+                const btn = e.target.closest(".btn-delete");
+                if (!btn) return;
 
-                    let item = e.target.closest(".cart-item");
+                let itemId = btn.dataset.id;
+                let item = btn.closest(".cart-item");
 
-                    Swal.fire({
-                        title: "Hapus Item?",
-                        text: "Item ini akan dihapus dari keranjang.",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#d33",
-                        cancelButtonColor: "#3085d6",
-                        confirmButtonText: "Ya, hapus",
-                        cancelButtonText: "Batal",
-                    }).then(result => {
+                Swal.fire({
+                    title: "Hapus Item?",
+                    text: "Item ini akan dihapus dari keranjang.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    cancelButtonColor: "#3085d6",
+                    confirmButtonText: "Ya, hapus",
+                    cancelButtonText: "Batal",
+                }).then(result => {
 
-                        if (result.isConfirmed) {
+                    if (!result.isConfirmed) return;
 
-                            // 🔥 Hapus item setelah user setuju
+                    fetch(`/cart/item/${itemId}`, {
+                        method: "DELETE",
+                        headers: {
+                            "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                            "Accept": "application/json"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        console.log("Delete response:", res); // DEBUG
+
+                        if (res.success) {
                             item.remove();
                             updateTotal();
 
@@ -913,120 +627,27 @@
                                 title: "Terhapus!",
                                 text: "Item berhasil dihapus.",
                                 icon: "success",
-                                confirmButtonColor: "#3aaaf9",
-                                timer: 1300,
+                                timer: 1500,
                                 showConfirmButton: false
                             });
-
+                        } else {
+                            Swal.fire("Gagal", "Item gagal dihapus", "error");
                         }
-
+                    })
+                    .catch(err => {
+                        console.error("Delete error:", err);
+                        Swal.fire("Error", "Terjadi kesalahan server", "error");
                     });
 
-                }
-
+                });
             });
+
         </script>
 
-        <script>
-            function toggleAddress() {
-                const form = document.getElementById('addressForm');
-                const header = document.querySelector('.address-header');
-
-                form.classList.toggle('show');     // buka / tutup form
-                header.classList.toggle('active'); // rotasi arrow
-            }
-        </script>
-
-        <script>
-            function toggleShipping() {
-                const box = document.getElementById('shippingOptions');
-                const header = document.querySelector('.shipping-header');
-
-                box.classList.toggle('show');
-                header.classList.toggle('active');
-            }
-        </script>
+   
 
 
-        <!-- Leaflet CSS -->
-        <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-
-        <!-- Leaflet JS -->
-        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-        <script>
-            // Inisialisasi Maps di posisi default
-            var map = L.map('map').setView([-6.200000, 106.816666], 13); // Jakarta
-
-            // Load tile OpenStreetMap gratis
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19
-            }).addTo(map);
-
-            var marker;
-
-            // Klik pada maps -> simpan lokasi
-            map.on('click', function (e) {
-                var lat = e.latlng.lat;
-                var lng = e.latlng.lng;
-
-                document.getElementById("lat").value = lat;
-                document.getElementById("lng").value = lng;
-
-                // Hapus marker sebelumnya
-                if (marker) {
-                    map.removeLayer(marker);
-                }
-
-                // Tambah marker baru
-                marker = L.marker([lat, lng]).addTo(map);
-            });
-        </script>
-
-        <script>
-            document.querySelector(".btn-submit").onclick = function () {
-
-                // Get value dari inputan
-                let label = document.getElementById("label_alamat").value;
-                let prov = document.getElementById("provinsi").selectedOptions[0]?.text;
-                let kab = document.getElementById("kabupaten").selectedOptions[0]?.text;
-                let kec = document.getElementById("kecamatan").selectedOptions[0]?.text;
-                let kel = document.getElementById("kelurahan").selectedOptions[0]?.text;
-                let alamat = document.getElementById("alamat").value;
-                let nama = document.getElementById("nama").value;
-                let nohp = document.getElementById("nohp").value;
-
-                // Validasi simple
-                if (!label || !alamat || !nama || !nohp) {
-                    alert("Harap lengkapi semua data!");
-                    return;
-                }
-
-                // Buat ringkasan alamat
-                let summaryHTML = `
-        <strong>${label}</strong> <br>
-        ${alamat} <br>
-        Kel. ${kel}, Kec. ${kec} <br>
-        ${kab}, ${prov} <br><br>
-        <strong>Nama penerima:</strong> ${nama} <br>
-        <strong>No HP:</strong> ${nohp}
-    `;
-
-                document.getElementById("summary-text").innerHTML = summaryHTML;
-
-                // Hide form → show summary
-                document.querySelector(".address-form").style.display = "none";
-                document.querySelector(".address-summary").style.display = "block";
-            };
-
-            // Tombol "Ubah Alamat"
-            document.querySelector(".btn-edit").onclick = function () {
-                document.querySelector(".address-form").style.display = "block";
-                document.querySelector(".address-summary").style.display = "none";
-            };
-        </script>
-
-    </body>
     @include('partials.footer')
+    </body>
 
 </html>

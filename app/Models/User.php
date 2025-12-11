@@ -2,47 +2,58 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\CustomVerifyEmail;
 
-class User extends Authenticatable
+
+class User extends Authenticatable implements MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    // Nama tabel
+    protected $table = 'users';
+
+    // Primary key
+    protected $primaryKey = 'id';
+
+    // Karena tabel punya 'created_at' tapi TIDAK punya 'updated_at'
+    public $timestamps = true;
+
+    const CREATED_AT = 'created_at';
+    const UPDATED_AT = null; // tidak ada di tabel
+
+    // Kolom yang boleh diisi mass-assignment
     protected $fillable = [
-        'name',
+        'fullname',
+        'username',
         'email',
         'password',
+        'role',
+        'google_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
+    // Password disembunyikan dari output JSON
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    // Casting kolom
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            // Laravel otomatis hash password saat diset
             'password' => 'hashed',
+            'created_at' => 'datetime'
         ];
     }
+
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new CustomVerifyEmail);
+    }
+
 }

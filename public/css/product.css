@@ -22,8 +22,8 @@ font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
 
 .main-image {
   width: 100%;
-  max-width: 400px;
-  height: 400px;
+  max-width: 500px;
+  height: 500px;
   border-radius: 12px;
   object-fit: contain; /* tampilkan seluruh gambar tanpa crop */
   background-color: #f9f9f9; /* warna latar di area kosong */
@@ -31,9 +31,6 @@ font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
   margin: 0 auto;
   display: block;
 }
-
-
-
 
 .thumbnail-container {
   display: flex;
@@ -155,7 +152,7 @@ select {
 }
 
 .btn-add:hover {
-  background-color: #7a8380;
+  background-color: #7d7a83;
   transform: scale(1.05);
 }
 

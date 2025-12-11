@@ -1,525 +1,495 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FurnitureApik | Admin Produk</title>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurnitureApik | Admin Produk</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <style>
+    <style>
     body {
-font-family: "NotoIKEA", "Verdana", -apple-system, BlinkMacSystemFont,
-             "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;      background: #fafafa;
-      margin: 0;
-      padding: 20px;
+        font-family: "NotoIKEA", "Verdana", sans-serif;
+        background: #fafafa;
+        margin: 0;
+        padding: 20px;
     }
 
     .admin-container {
-      max-width: 1100px;
-      margin: 0 auto;
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        max-width: 1100px;
+        margin: 0 auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     }
 
     .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f1f1f1;
-      color: #130b0b;
-      padding: 15px 25px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f1f1f1;
+        padding: 15px 25px;
+        border-radius: 8px;
+        margin-bottom: 20px;
     }
 
-    .btn-logout {
-      background-color: #cb1100;
-      border: none;
-      padding: 10px 18px;
-      color: white;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-
-    .btn-logout:hover {
-      background-color: #000;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    /* BUTTONS */
     .btn-primary {
-      background: #3aaaf9;
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: #2996e0;
+        background: #3aaaf9;
+        padding: 10px 16px;
+        border-radius: 6px;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
     }
 
     .btn-secondary {
-      background: #ccc;
+        background: #fa1a1aff;
+        padding: 10px 16px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
     }
 
-    .btn-secondary:hover {
-      background: #bbb;
+    /* TABEL */
+    table {
+        width: 100%;
+        border-collapse: collapse;
     }
 
-    .actions {
-      margin-bottom: 15px;
-      display: flex;
-      justify-content: flex-end;
+    th, td {
+        border: 1px solid #e0e0e0;
+        padding: 12px;
+        text-align: center;
+        vertical-align: middle;
     }
 
-    .product-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
-      overflow-x: auto;
-      display: block;
+    /* GAMBAR TABEL */
+    img.thumb {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
     }
 
-    .product-table th,
-    .product-table td {
-      border: 1px solid #e0e0e0;
-      padding: 12px;
-      text-align: center;
-      font-size: 14px;
-      word-break: break-word;
+    img.thumb-small {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 6px;
     }
 
-    .product-table th {
-      background: #f3f3f3;
-    }
-
-    .product-table img.thumb {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
-
-    /* ====== Popup ====== */
+    /* POPUP */
     .popup {
-      display: none;
-      justify-content: center;
-      align-items: center;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      padding: 15px;
-      overflow-y: auto;
-      /* agar bisa discroll di layar kecil */
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+        z-index: 2000; /* tinggi agar muncul di atas */
     }
 
     .popup-content {
-      background: #fff;
-      padding: 20px 25px;
-      width: 420px;
-      max-width: 100%;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-      animation: popupFade 0.3s ease;
+        background: white;
+        padding: 25px 30px;
+        width: 420px;
+        border-radius: 10px;
+        max-height: 95vh;
+        overflow-y: auto;
+        animation: fadeIn .25s ease;
     }
 
-    @keyframes popupFade {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to   { opacity: 1; transform: scale(1); }
     }
 
-    .popup-content h3 {
-      margin-bottom: 15px;
-      text-align: center;
-      font-size: 18px;
-      color: #333;
+    input, textarea {
+        margin-bottom: 14px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        padding: 10px 12px;
+        width: 100%;
     }
 
-    .popup-content input,
-    .popup-content textarea {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 12px;
-      border-radius: 6px;
-      border: 1px solid #ddd;
-      font-size: 14px;
-    }
-
-    .preview-main {
-      display: block;
-      width: 100%;
-      max-height: 200px;
-      object-fit: cover;
-      margin-bottom: 10px;
-      border-radius: 6px;
-    }
-
-    .preview-small {
-      width: 60px;
-      height: 60px;
-      object-fit: cover;
-      border-radius: 4px;
-      margin-right: 5px;
-    }
-
-    .preview-side {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .form-buttons {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    /* ==================== RESPONSIVE ==================== */
-    @media (max-width: 500px) {
-      body {
-        padding: 10px;
-      }
-
-      .admin-container {
-        padding: 15px;
-      }
-
-      .admin-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-        text-align: left;
-        padding: 15px;
-      }
-
-      .admin-header h2 {
-        font-size: 18px;
-      }
-
-      .actions {
-        justify-content: center;
-      }
-
-      .product-table th,
-      .product-table td {
-        font-size: 12px;
+    input[type="file"] {
+        background: #f7f7f7;
         padding: 8px;
-      }
-
-      .product-table img.thumb {
-        width: 60px;
-        height: 60px;
-      }
-
-      /* ===== Responsif untuk Popup ===== */
-      .popup {
-        align-items: flex-start;
-        padding: 10px;
-      }
-
-      .popup-content {
-        width: 100%;
-        max-width: 100%;
-        border-radius: 8px;
-        margin-top: 50px;
-        /* beri jarak dari atas agar tidak nempel */
-      }
-
-      .popup-content h3 {
-        font-size: 16px;
-        margin-bottom: 10px;
-      }
-
-      .popup-content input,
-      .popup-content textarea {
-        font-size: 13px;
-        padding: 10px;
-        padding-right: 0%;
-      }
-
-      .preview-main {
-        max-height: 160px;
-      }
-
-      .preview-small {
-        width: 50px;
-        height: 50px;
-      }
-
-      .form-buttons {
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .form-buttons button {
-        width: 100%;
-        font-size: 14px;
-        padding: 10px;
-      }
     }
-  </style>
+
+    /* EDIT GAMBAR BOX */
+    .img-box {
+        position: relative;
+        display: inline-block;
+    }
+
+    .thumb-edit {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    .delete-img {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: red;
+        color: white;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 18px;
+    }
+</style>
 
 </head>
-
 <body>
-  <div class="admin-container">
-    <!-- Header Admin -->
+
+<div class="admin-container">
+
     <div class="admin-header">
-      <h2>{{ __('Panel Admin - FurnitureApik') }}</h2>
-      <button class="btn-logout" onclick="logout()">{{ __('Logout') }}</button>
+        <h2>Panel Admin - FurnitureApik</h2>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="btn-secondary">Logout</button>
+        </form>
     </div>
 
-    <h2>{{ __('Daftar Produk') }}</h2>
+    <h2>Daftar Produk</h2>
 
-    <div class="actions">
-      <button id="addProductBtn" class="btn-primary">+ Tambah Produk</button>
+    <div style="text-align:right; margin-bottom:20px;">
+        <button id="addProductBtn" class="btn-primary">+ Tambah Produk</button>
     </div>
 
     <table class="product-table">
-      <thead>
+        <thead>
+            <tr>
+                <th>Foto</th>
+                <th>Nama</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Kayu</th>
+                <th>Deskripsi</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        @foreach ($produk as $p)
         <tr>
-          <th>Foto</th>
-          <th>Nama Produk</th>
-          <th>Harga</th>
-          <th>Deskripsi</th>
-          <th>Aksi</th>
+            <td>
+                <img src="{{ asset($p->gambar) }}" class="thumb" width="80">
+
+                @if($p->images)
+                    <div style="margin-top:5px; display:flex; gap:5px;">
+                        @foreach($p->images as $img)
+                            <img src="{{ asset($img->image_path) }}" width="50"
+                                style="height:50px;border-radius:5px;object-fit:cover;">
+                        @endforeach
+                    </div>
+                @endif
+            </td>
+
+            <td>{{ $p->nama_produk }}</td>
+            <td>
+                @foreach ($p->categories as $cat)
+                    <span style="display:inline-block; background:#eee; padding:3px 6px; border-radius:4px; margin:2px;">
+                        {{ $cat->nama }}
+                    </span>
+                @endforeach
+            </td>
+
+            <td>Rp{{ number_format($p->harga,0,',','.') }}</td>
+            <td>{{ $p->jenis_kayu }}</td>
+            <td>{{ $p->deskripsi }}</td>
+
+            <td>
+                <button class="btn-primary"
+                    onclick='editProduct(@json($p), @json($p->images), @json($p->categories))'>
+                    Edit
+                </button>
+
+                <form method="POST" action="{{ route('produk.delete', $p->id_produk) }}" style="margin-top:6px;">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn-secondary">Hapus</button>
+                </form>
+            </td>
         </tr>
-      </thead>
-      <tbody id="productTableBody">
-        <!-- data produk diisi lewat JS -->
-      </tbody>
+        @endforeach
+        </tbody>
     </table>
-  </div>
 
-  <!-- Popup Form Tambah/Edit Produk -->
-  <div class="popup" id="productPopup">
+</div>
+
+<!-- POPUP ADD/EDIT -->
+<div class="popup" id="productPopup">
     <div class="popup-content">
-      <h3 id="popupTitle">{{ __('Tambah Produk') }}</h3>
-      <form id="productForm">
-        <label>Foto Produk:</label>
-        <input type="file" id="productImage" accept="image/*" multiple required />
 
-        <div class="preview-wrapper">
-          <img id="previewImage" class="preview-main" src="" alt="Preview Utama" />
-          <div class="preview-side" id="previewSide"></div>
-        </div>
+        <h3 id="popupTitle">Tambah Produk</h3>
 
-        <label>Nama Produk:</label>
-        <input type="text" id="productName" required />
+        <form id="productForm" method="POST" enctype="multipart/form-data">
+            @csrf
+            <div id="methodField"></div>
 
-        <label>Harga (Rp):</label>
-        <input type="number" id="productPrice" required />
+            <!-- Gambar yang dihapus (edit mode) -->
+            <input type="hidden" name="deleted_images" id="deletedImagesInput">
 
-        <label>Deskripsi:</label>
-        <textarea id="productDesc" rows="4" required></textarea>
+            <!-- GAMBAR LAMA -->
+            <div id="existingImages"
+                style="margin-bottom:10px; display:flex; gap:10px; flex-wrap:wrap;">
+            </div>
 
-        <div class="form-buttons">
-          <button type="button" class="btn-secondary" id="cancelBtn">{{ __('Batal') }}</button>
-          <button type="submit" class="btn-primary">{{ __('Simpan') }}</button>
-        </div>
-      </form>
+            <!-- UPLOAD GAMBAR BARU -->
+            <input type="file"
+                id="productImage"
+                name="images[]"
+                accept="image/*"
+                multiple
+                style="margin-bottom: 15px;">
+
+            <div id="previewContainer"
+                style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+            </div>
+
+            <!-- INPUT -->
+            <input type="text"
+                name="nama_produk"
+                id="productName"
+                placeholder="Nama Produk"
+                required>
+
+            <div id="kategori-wrapper">
+
+                <div class="kategori-group" style="display:flex; gap:10px; margin-bottom:8px;">
+
+                    <select name="kategori[]" class="form-control kategori-dropdown">
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
+                        @endforeach
+                    </select>
+
+                    <button type="button" class="btn btn-success" id="addKategoriBtn">+</button>
+                </div>
+
+            </div>
+
+
+            <input type="number"
+                name="harga"
+                id="productPrice"
+                placeholder="Harga"
+                required>
+
+            <input type="text"
+                name="jenis_kayu"
+                id="productWood"
+                placeholder="Jenis Kayu"
+                required>
+
+            <textarea name="deskripsi"
+                    id="productDesc"
+                    rows="4"
+                    placeholder="Deskripsi produk"
+                    required></textarea>
+
+            <div style="text-align:right; margin-top:10px;">
+                <button type="button" class="btn-secondary" id="cancelBtn">Batal</button>
+                <button class="btn-primary">Simpan</button>
+            </div>
+        </form>
+
     </div>
-  </div>
+</div>
 
-  <script>
-    const user = JSON.parse(localStorage.getItem("user"));
-    if (!user) {
-      Swal.fire({
-        title: "Akses Ditolak!",
-        text: "Silakan login terlebih dahulu.",
-        icon: "warning",
-        confirmButtonColor: "#f39c12",
-      }).then(() => window.location.href = "login.html");
-    } else if (user.email !== "rikkarikku1@gmail.com") {
-      Swal.fire({
-        title: "Akses Dibatasi!",
-        text: "Hanya admin yang dapat membuka halaman ini.",
-        icon: "error",
-        confirmButtonColor: "#d33",
-      }).then(() => window.location.href = "index.html");
-    }
+<script>
+    // Ambil kategori dari backend
+    const categoryList = @json($categories);
 
-    function logout() {
-      Swal.fire({
-        title: "Keluar dari Akun?",
-        text: "Anda akan keluar dari sesi admin.",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
-        confirmButtonText: "Ya, keluar",
-        cancelButtonText: "Batal"
-      }).then(result => {
-        if (result.isConfirmed) {
-          localStorage.removeItem("user");
-          Swal.fire({
-            title: "Berhasil Logout",
-            text: "Anda telah keluar.",
-            icon: "success",
-            confirmButtonColor: "#3aaaf9",
-          }).then(() => window.location.href = "login.html");
-        }
-      });
-    }
+    let deletedImages = [];
+    const popup = document.getElementById("productPopup");
+    const addBtn = document.getElementById("addProductBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const form = document.getElementById("productForm");
 
-    const addProductBtn = document.getElementById('addProductBtn');
-    const popup = document.getElementById('productPopup');
-    const cancelBtn = document.getElementById('cancelBtn');
-    const form = document.getElementById('productForm');
-    const preview = document.getElementById('previewImage');
-    const productTableBody = document.getElementById('productTableBody');
-    const imageInput = document.getElementById('productImage');
+    /* TAMBAH */
+    addBtn.onclick = () => {
+        form.reset();
+        deletedImages = [];
+        document.getElementById("methodField").innerHTML = "";
+        document.getElementById("existingImages").innerHTML = "";
+        document.getElementById("previewContainer").innerHTML = "";
+        document.getElementById("popupTitle").innerText = "Tambah Produk";
 
-    let db;
-    let editIndex = null;
-    let uploadedImages = [];
+        form.action = "{{ route('produk.store') }}";
 
-    const request = indexedDB.open('FurnitureApikDB', 1);
-    request.onerror = e => console.error('❌ IndexedDB error:', e);
-    request.onsuccess = e => { db = e.target.result; renderProducts(); };
-    request.onupgradeneeded = e => {
-      db = e.target.result;
-      db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
+        popup.style.display = "flex";
     };
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const name = document.getElementById('productName').value;
-      const price = parseInt(document.getElementById('productPrice').value);
-      const desc = document.getElementById('productDesc').value;
-      const product = { name, price, desc, images: uploadedImages };
+    cancelBtn.onclick = () => popup.style.display = "none";
 
-      const tx = db.transaction('products', 'readwrite');
-      const store = tx.objectStore('products');
-      editIndex !== null ? (product.id = editIndex, store.put(product)) : store.add(product);
-
-      tx.oncomplete = () => {
-        popup.style.display = 'none';
-        Swal.fire({
-          title: "Berhasil!",
-          text: editIndex ? "Produk berhasil diperbarui." : "Produk berhasil ditambahkan.",
-          icon: "success",
-          confirmButtonColor: "#3aaaf9",
+    /* PREVIEW GAMBAR */
+    document.getElementById("productImage").addEventListener("change", e => {
+        let c = document.getElementById("previewContainer");
+        c.innerHTML = "";
+        [...e.target.files].forEach(f => {
+            let img = document.createElement("img");
+            img.src = URL.createObjectURL(f);
+            img.width = 90;
+            img.height = 90;
+            img.style.objectFit = "cover";
+            c.appendChild(img);
         });
-        renderProducts();
-      };
     });
 
-    function renderProducts() {
-      const tx = db.transaction('products', 'readonly');
-      const store = tx.objectStore('products');
-      store.getAll().onsuccess = e => {
-        const products = e.target.result;
-        productTableBody.innerHTML = "";
-        products.forEach(p => {
-          const thumb = p.images?.[0] || "";
-          productTableBody.innerHTML += `
-            <tr>
-              <td><img src="${thumb}" alt="Produk" class="thumb"></td>
-              <td>${p.name}</td>
-              <td>Rp${p.price.toLocaleString('id-ID')}</td>
-              <td>${p.desc}</td>
-              <td>
-                <button class="btn-primary" onclick="editProduct(${p.id})">{{ __('Edit') }}</button>
-                <button class="btn-secondary" onclick="deleteProduct(${p.id})">{{ __('Hapus') }}</button>
-              </td>
-            </tr>
-          `;
+    /* EDIT */
+    function editProduct(product, images, selectedCategories) {
+        popup.style.display = "flex";
+        deletedImages = [];
+
+        document.getElementById("popupTitle").innerText = "Edit Produk";
+        form.action = "/admin/produk/update/" + product.id_produk;
+
+        document.getElementById("methodField").innerHTML = `
+            <input type="hidden" name="_method" value="PUT">
+        `;
+
+        document.getElementById("productName").value = product.nama_produk;
+        document.getElementById("productPrice").value = product.harga;
+        document.getElementById("productWood").value = product.jenis_kayu;
+        document.getElementById("productDesc").value = product.deskripsi;
+
+
+        // === SET KATEGORI TERPILIH ===
+
+        // 1. Bersihkan semua field kategori
+        let wrapper = document.getElementById("kategori-wrapper");
+        wrapper.innerHTML = "";
+
+        // 2. Loop kategori yang sudah dipilih → buat dropdown terisi
+        selectedCategories.forEach(cat => {
+            let field = document.createElement("div");
+            field.classList.add("kategori-group");
+            field.style.display = "flex";
+            field.style.gap = "10px";
+            field.style.marginBottom = "8px";
+
+            let options = "";
+            categoryList.forEach(c => {
+                options += `<option value="${c.id}" ${c.id == cat.id ? "selected" : ""}>${c.nama}</option>`;
+            });
+
+            field.innerHTML = `
+                <select name="kategori[]" class="form-control kategori-dropdown">
+                    ${options}
+                </select>
+
+                <button type="button" class="btn btn-danger removeKategoriBtn">−</button>
+            `;
+
+            wrapper.appendChild(field);
         });
-      };
+
+        // 3. Tambahkan field kosong terakhir agar user bisa tambah kategori
+        let emptyField = document.createElement("div");
+        emptyField.classList.add("kategori-group");
+        emptyField.style.display = "flex";
+        emptyField.style.gap = "10px";
+        emptyField.style.marginBottom = "8px";
+
+        let emptyOptions = `<option value="">-- Pilih Kategori --</option>`;
+        categoryList.forEach(cat => {
+            emptyOptions += `<option value="${cat.id}">${cat.nama}</option>`;
+        });
+
+        emptyField.innerHTML = `
+            <select name="kategori[]" class="form-control kategori-dropdown">
+                ${emptyOptions}
+            </select>
+
+            <button type="button" class="btn btn-success" id="addKategoriBtn">+</button>
+        `;
+
+        wrapper.appendChild(emptyField);
+
+        let exist = document.getElementById("existingImages");
+        exist.innerHTML = "";
+
+        /* GAMBAR UTAMA */
+        exist.innerHTML += `
+            <div class="img-box">
+                <img src="${product.gambar}" class="thumb-edit">
+            </div>
+        `;
+
+        /* GAMBAR TAMBAHAN */
+        images.forEach(img => {
+            exist.innerHTML += `
+                <div class="img-box" id="img-${img.id}">
+                    <img src="${img.image_path}" class="thumb-edit">
+                    <button type="button" class="delete-img" onclick="removeExistingImage(${img.id})">−</button>
+                </div>
+            `;
+        });
     }
 
-    function editProduct(id) {
-      const tx = db.transaction('products', 'readonly');
-      const store = tx.objectStore('products');
-      store.get(id).onsuccess = e => {
-        const p = e.target.result;
-        editIndex = id;
-        document.getElementById('popupTitle').textContent = 'Edit Produk';
-        document.getElementById('productName').value = p.name;
-        document.getElementById('productPrice').value = p.price;
-        document.getElementById('productDesc').value = p.desc;
-        preview.src = p.images?.[0] || '';
-        uploadedImages = p.images || [];
-        popup.style.display = 'flex';
-      };
+    /* HAPUS GAMBAR (TIDAK LANGSUNG DELETE DB) */
+    function removeExistingImage(id) {
+        if (!confirm("Hapus gambar ini?")) return;
+        deletedImages.push(id);
+        document.getElementById(`img-${id}`)?.remove();
     }
 
-    function deleteProduct(id) {
-      Swal.fire({
-        title: "Hapus Produk?",
-        text: "Tindakan ini tidak bisa dibatalkan.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
-        confirmButtonText: "Ya, hapus",
-        cancelButtonText: "Batal"
-      }).then(result => {
-        if (result.isConfirmed) {
-          const tx = db.transaction('products', 'readwrite');
-          tx.objectStore('products').delete(id);
-          tx.oncomplete = () => {
-            Swal.fire("Terhapus!", "Produk berhasil dihapus.", "success");
-            renderProducts();
-          };
+    /* KIRIM DATA */
+    form.addEventListener("submit", () => {
+        document.getElementById("deletedImagesInput").value = JSON.stringify(deletedImages);
+    });
+
+    document.getElementById("addKategoriBtn").addEventListener("click", function () {
+
+        let wrapper = document.getElementById("kategori-wrapper");
+
+        let newField = document.createElement("div");
+        newField.classList.add("kategori-group");
+        newField.style.display = "flex";
+        newField.style.gap = "10px";
+        newField.style.marginBottom = "8px";
+
+        // Buat dropdown baru kecil dari database
+        let options = `<option value="">-- Pilih Kategori --</option>`;
+        categoryList.forEach(cat => {
+            options += `<option value="${cat.id}">${cat.nama}</option>`;
+        });
+
+        newField.innerHTML = `
+            <select name="kategori[]" class="form-control kategori-dropdown">
+                ${options}
+            </select>
+
+            <button type="button" class="btn btn-danger removeKategoriBtn">−</button>
+        `;
+
+        wrapper.appendChild(newField);
+    });
+
+    // Hapus kategori
+    document.addEventListener("click", function(e){
+        if (e.target.classList.contains("removeKategoriBtn")) {
+            e.target.parentElement.remove();
         }
-      });
-    }
-
-    addProductBtn.addEventListener('click', () => {
-      editIndex = null;
-      form.reset();
-      preview.src = '';
-      uploadedImages = [];
-      document.getElementById('popupTitle').textContent = 'Tambah Produk';
-      popup.style.display = 'flex';
     });
+</script>
 
-    cancelBtn.addEventListener('click', () => popup.style.display = 'none');
-
-    imageInput.addEventListener('change', e => {
-      const files = Array.from(e.target.files).slice(0, 4);
-      uploadedImages = [];
-      const previewSide = document.getElementById('previewSide');
-      previewSide.innerHTML = '';
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          uploadedImages.push(ev.target.result);
-          const img = document.createElement('img');
-          img.src = ev.target.result;
-          img.className = 'preview-small';
-          previewSide.appendChild(img);
-        };
-        reader.readAsDataURL(file);
-      });
-
-      if (files.length > 0) preview.src = URL.createObjectURL(files[0]);
-    });
-  </script>
 </body>
-
 </html>
