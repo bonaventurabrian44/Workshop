@@ -90,7 +90,7 @@ class UserController extends Controller
             'nama_penerima'  => 'required',
             'no_hp'          => 'required',
         ]);
-        
+
         $address = Address::where('user_id', auth()->id())->findOrFail($id);
 
         $address->update([
@@ -118,6 +118,15 @@ class UserController extends Controller
         $address = Address::where('user_id', auth()->id())->findOrFail($id);
         return response()->json($address);
     }
+
+    public function deleteAddress($id)
+    {
+        $address = Address::where('user_id', auth()->id())->findOrFail($id);
+        $address->delete();
+
+        return response()->json(['success' => true]);
+    }
+
 
 
 }

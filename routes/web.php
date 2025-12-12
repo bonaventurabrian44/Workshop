@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\InvoiceController;
 
 /* PUBLIC PAGES */
 
@@ -107,9 +108,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout/pay', [CheckoutController::class, 'pay'])->name('checkout.pay');
 });
 
-Route::post('/checkout/pay', [CheckoutController::class, 'pay'])->name('checkout.pay');
+// Route::post('/checkout/pay', [CheckoutController::class, 'pay'])->name('checkout.pay');
 
 
 // Route::get('/user/address/get/{id}', function($id){
 //     return \App\Models\Address::findOrFail($id);
 // })->middleware('auth');
+
+Route::get('/invoice/{id}', [InvoiceController::class, 'show'])
+    ->middleware('auth')
+    ->name('invoice.show');

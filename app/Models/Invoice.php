@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class Invoice extends Model
 {
     protected $fillable = [
-        'user_id', 'address_id', 'order_number', 'total_amount',
-        'status', 'payment_method', 'payment_token', 'payment_url',
-        'shipping_tracking'
+        'user_id',
+        'address_id',
+        'order_number',
+        'total_amount',
+        'status'
     ];
+
 
     public function items()
     {

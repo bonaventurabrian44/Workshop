@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('css/utilities.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
+    <!-- <link rel="stylesheet" href="{{ asset('css/cart.css') }}"> -->
 
     <style>
         html, body {height: 100%; margin: 0;}
@@ -237,31 +237,57 @@
 
     <button class="checkout-btn" id="btnPay">Bayar Sekarang</button>
 
-    <script src="https://app.midtrans.com/snap/snap.js" 
-    data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+    <!-- <script src="https://app.midtrans.com/snap/snap.js" 
+    data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script> -->
 
     <script>
-    document.getElementById("btnPay").addEventListener("click", function() {
+        document.getElementById("btnPay").addEventListener("click", function () {
 
-        fetch("{{ route('checkout.pay') }}", {
-            method: "POST",
-            headers: {
-                "X-CSRF-TOKEN": "{{ csrf_token() }}",
-                "Content-Type": "application/json"
+            const addressId = document.getElementById("selectedAddressId").value;
+
+            if (!addressId) {
+                alert("Pilih alamat terlebih dahulu");
+                return;
             }
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (!res.success) return alert(res.message);
 
-            snap.pay(res.snap_token, {
-                onSuccess: () => window.location.href = "/invoice/" + res.invoice_id,
-                onPending: () => alert("Menunggu pembayaran..."),
-                onError: () => alert("Terjadi kesalahan pembayaran.")
+            fetch("{{ route('checkout.pay') }}", {
+                method: "POST",
+                headers: {
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    address_id: addressId
+                })
+            })
+            .then(async res => {
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch {
+                    console.error("SERVER ERROR:", text);
+                    throw new Error("Server error");
+                }
+            })
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message ?? "Gagal memproses pembayaran");
+                    return;
+                }
+
+                snap.pay(res.snap_token, {
+                    onSuccess: () => window.location.href = "/invoice/" + res.invoice_id,
+                    onPending: () => alert("Menunggu pembayaran"),
+                    onError: () => alert("Pembayaran gagal")
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Terjadi kesalahan server");
             });
         });
-    });
     </script>
+
 
 </div>
 
@@ -269,8 +295,11 @@
 
 
 <!-- MIDTRANS -->
-<script src="https://app.midtrans.com/snap/snap.js"
-        data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+<script
+    src="https://app.sandbox.midtrans.com/snap/snap.js"
+    data-client-key="{{ config('services.midtrans.client_key') }}">
+</script>
+
 
 
 <!-- ========================= SCRIPT ========================= -->

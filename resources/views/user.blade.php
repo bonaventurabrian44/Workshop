@@ -666,53 +666,52 @@
 </head>
 
 <body>
-    @include('partials.navbar')
-<main> 
-    <!-- ==== PROFILE HEADER ==== -->
+@include('partials.navbar')
+
+<main>
+    <!-- ============ HEADER PROFIL ============ -->
     <div class="profile-header">
         <div class="profile-info">
+            <div class="avatar">{{ strtoupper(Auth::user()->fullname[0]) }}</div>
 
-            <!-- Avatar -->
-            <div class="avatar" id="avatar">
-                {{ strtoupper(Auth::user()->fullname[0]) }}
-            </div>
-
-            <!-- Data user -->
             <div class="profile-details">
-                <h2 id="name">{{ Auth::user()->fullname }}</h2>
-                <p id="username">{{ Auth::user()->username }}</p>
-                <p id="email">{{ Auth::user()->email }}</p>
+                <h2>{{ Auth::user()->fullname }}</h2>
+                <p>{{ Auth::user()->username }}</p>
+                <p>{{ Auth::user()->email }}</p>
             </div>
 
             <button class="logout-btn Btn" onclick="document.getElementById('logoutForm').submit()">
                 <div class="sign">
                     <svg viewBox="0 0 512 512">
-                        <path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"></path>
+                        <path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"/>
                     </svg>
                 </div>
                 <div class="text">Logout</div>
             </button>
-
         </div>
     </div>
 
-    <!-- ==== MENU KIRI ==== -->
-    <div class="account-wrapper">
-        <div class="account-container">
+    <form id="logoutForm" action="{{ route('logout') }}" method="POST" style="display:none;">
+        @csrf
+    </form>
 
+    <!-- ============ WRAPPER MENU + KONTEN ============ -->
+    <div class="account-wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="account-container">
             <div class="menu-item" data-content="info">
                 <div class="menu-left">
                     <div class="menu-text">Alamat Pengiriman</div>
                 </div>
             </div>
 
-            <!-- Hanya tampil jika user BUKAN pengguna Google -->
             @if (!Auth::user()->google_id)
-                <div class="menu-item" data-content="ubahsandi">
-                    <div class="menu-left">
-                        <div class="menu-text">Ubah Password</div>
-                    </div>
+            <div class="menu-item" data-content="ubahsandi">
+                <div class="menu-left">
+                    <div class="menu-text">Ubah Password</div>
                 </div>
+            </div>
             @endif
 
             <div class="menu-item" data-content="transaksi">
@@ -720,512 +719,392 @@
                     <div class="menu-text">Transaksi</div>
                 </div>
             </div>
-
-            <form id="logoutForm" action="{{ route('logout') }}" method="POST" style="display: none;">
-                @csrf
-            </form> 
         </div>
 
-        <!-- ==== KONTEN KANAN ==== -->
+        <!-- KONTEN KANAN -->
         <div class="account-content" id="account-content">
             <h3>Selamat Datang di Akun Anda</h3>
             <p>Pilih menu untuk melihat detail akun Anda.</p>
         </div>
-
     </div>
-    
-    <!-- ==== JAVASCRIPT DINAMIS ==== -->
-    <script>
 
-        const menuItems = document.querySelectorAll(".menu-item[data-content]");
-        const contentArea = document.getElementById("account-content");
+    <!-- ============ MODAL TAMBAH/EDIT ALAMAT ============ -->
+    <div class="modal-address" id="modalAddress">
+        <div class="modal-content-address">
+            <h3 id="modalTitle">Tambah Alamat Baru</h3>
 
-        const user = {
-            fullname: @json(Auth::user()->fullname),
-            username: @json(Auth::user()->username),
-            email: @json(Auth::user()->email),
-            isGoogle: @json(Auth::user()->google_id !== null)  // TRUE jika user Google
-        };
+            <label>Label Alamat</label>
+            <input type="text" id="label_alamat" placeholder="Rumah/Kos/Kantor">
 
-        menuItems.forEach(item => {
-            item.addEventListener("click", () => {
-                menuItems.forEach(m => m.classList.remove("active"));
-                item.classList.add("active");
+            <label>Provinsi</label>
+            <select id="provinsi"></select>
 
-                const type = item.dataset.content;
+            <label>Kabupaten / Kota</label>
+            <select id="kabupaten"></select>
 
-                if (type === "info") {
-                    fetch("{{ route('user.address.list') }}")
-                        .then(res => res.text())
-                        .then(html => {
-                        contentArea.innerHTML = `
-                            <h3>Alamat Pengiriman</h3>
+            <label>Kecamatan</label>
+            <select id="kecamatan"></select>
 
-        <button class="btn-add-address" 
-                onclick="openAddressModal()" 
+            <label>Kelurahan</label>
+            <select id="kelurahan"></select>
+
+            <label>Kode Pos</label>
+            <input type="text" id="kode_pos">
+
+            <label>Alamat Lengkap</label>
+            <input type="text" id="alamat" placeholder="Nama jalan, RT/RW, patokan">
+
+            <label>Nama Penerima</label>
+            <input type="text" id="nama">
+
+            <label>No Handphone</label>
+            <input type="text" id="nohp">
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeAddressModal()">Batal</button>
+                <button class="btn-save" onclick="submitAddress()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+@include('partials.footer')
+
+<!-- ============ SCRIPT ============ -->
+<script>
+let editingAddressId = null;
+
+// ==== MENU KIRI ====
+const menuItems = document.querySelectorAll(".menu-item[data-content]");
+const contentArea = document.getElementById("account-content");
+
+menuItems.forEach(item => {
+    item.addEventListener("click", () => {
+        menuItems.forEach(m => m.classList.remove("active"));
+        item.classList.add("active");
+
+        const type = item.dataset.content;
+        if (type === "info") {
+            loadAddressPage();
+        } else if (type === "ubahsandi") {
+            loadChangePasswordPage();
+        } else if (type === "transaksi") {
+            loadTransactionPage();
+        }
+    });
+});
+
+function loadAddressPage() {
+    contentArea.innerHTML = `
+        <h3>Alamat Pengiriman</h3>
+        <button class="btn-add-address"
+                onclick="openAddressModal()"
                 style="background:#ffecec;border:1px dashed #ff6b6b;">
             + Tambah Alamat Baru
         </button>
 
-                            <div id="addressList">
-                                ${html}
-                            </div>
+        <div id="addressList">Memuat alamat...</div>
+    `;
+    loadAddressList();
+}
 
-                            <!-- Modal -->
-                            <div class="modal-address" id="modalAddress">
-                                <div class="modal-content-address">
+function loadAddressList() {
+    fetch("{{ route('user.address.list') }}")
+        .then(res => res.text())
+        .then(html => {
+            const list = document.getElementById("addressList");
+            if (list) list.innerHTML = html;
+        });
+}
 
-                                    <h3>Tambah Alamat Baru</h3>
+function loadChangePasswordPage() {
+    contentArea.innerHTML = `
+        <h3>Ubah Password</h3>
+        <form method="POST" action="{{ route('user.changePassword') }}" class="password-form">
+            @csrf
+            <label>Password Lama</label>
+            <input type="password" name="old_password" required>
 
-                                    <label>Label Alamat</label>
-                                    <input type="text" id="label_alamat" placeholder="Rumah/Kos/Kantor">
+            <label>Password Baru</label>
+            <input type="password" name="new_password" required>
 
-                                    <label>Provinsi</label>
-                                    <select id="provinsi"></select>
+            <label>Konfirmasi Password Baru</label>
+            <input type="password" name="new_password_confirmation" required>
 
-                                    <label>Kabupaten / Kota</label>
-                                    <select id="kabupaten"></select>
+            <button type="submit" class="btn-save">Simpan Perubahan</button>
+        </form>
+    `;
+}
 
-                                    <label>Kecamatan</label>
-                                    <select id="kecamatan"></select>
+function loadTransactionPage() {
+    contentArea.innerHTML = `
+        <h3>Transaksi</h3>
+        <p>Riwayat transaksi akan ditampilkan di sini.</p>
+    `;
+}
 
-                                    <label>Kelurahan</label>
-                                    <select id="kelurahan"></select>
+// ==== MODAL ALAMAT ====
+function resetAddressForm() {
+    editingAddressId = null;
+    document.getElementById("modalTitle").innerText = "Tambah Alamat Baru";
 
-                                    <label>Kode Pos</label>
-                                    <input type="text" id="kode_pos">
+    document.getElementById("label_alamat").value = "";
+    document.getElementById("kode_pos").value = "";
+    document.getElementById("alamat").value = "";
+    document.getElementById("nama").value = "";
+    document.getElementById("nohp").value = "";
 
-                                    <label>Alamat Lengkap</label>
-                                    <input type="text" id="alamat" placeholder="Nama jalan, RT/RW, patokan">
+    // reset dropdown
+    loadProvinsi();
+    document.getElementById("kabupaten").innerHTML = "<option value=''>Pilih Kabupaten</option>";
+    document.getElementById("kecamatan").innerHTML = "<option value=''>Pilih Kecamatan</option>";
+    document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
+}
 
-                                    <label>Nama Penerima</label>
-                                    <input type="text" id="nama">
+function openAddressModal(id = null) {
+    if (id === null) {
+        console.log("ADD mode");
+        editingAddressId = null;
+        resetAddressForm();
+    } else {
+        console.log("EDIT mode SET ID", id);
+        editingAddressId = id;   // ← INI WAJIB ADA
 
-                                    <label>No Handphone</label>
-                                    <input type="text" id="nohp">
+        fetch(`/user/address/get/${id}`)
+            .then(res => res.json())
+            .then(address => {
+                document.getElementById("label_alamat").value = address.label;
+                document.getElementById("kode_pos").value = address.kode_pos;
 
-                                    <div class="modal-actions">
-                                        <button class="btn-cancel" onclick="closeAddressModal()">Batal</button>
-                                        <button class="btn-save" onclick="submitAddress()">Simpan</button>
-                                    </div>
+                loadProvinsi(() => {
+                    document.getElementById("provinsi").value = address.provinsi_id;
 
-                                </div>
-                            </div>
-                        `;
+                    loadKabupaten(address.provinsi_id, () => {
+                        document.getElementById("kabupaten").value = address.kabupaten_id;
+
+                        loadKecamatan(address.kabupaten_id, () => {
+                            document.getElementById("kecamatan").value = address.kecamatan_id;
+
+                            loadKelurahan(address.kecamatan_id, () => {
+                                document.getElementById("kelurahan").value = address.kelurahan_id;
+                            });
+                        });
                     });
-                }
-                // ==== UBAH PASSWORD (diblokir jika akun Google) ====
-                else if (type === "ubahsandi") {
+                });
 
-                    if (user.isGoogle) {
-                        contentArea.innerHTML = `
-                            <h3>Tidak Dapat Mengubah Password</h3>
-                            <p>Akun Anda terhubung dengan Google, sehingga password tidak dikelola oleh sistem ini.</p>
-                            <p>Untuk mengganti password, silakan buka <strong>Google Account → Security → Password</strong>.</p>
-                        `;
-                        return;
-                    }
+                document.getElementById("alamat").value = address.alamat_lengkap;
+                document.getElementById("nama").value = address.nama_penerima;
+                document.getElementById("nohp").value = address.no_hp;
+            });
+    }
 
-                    contentArea.innerHTML = `
-                        <h3>Ubah Password</h3>
+    document.getElementById("modalAddress").style.display = "flex";
+}
 
-                        <form method="POST" action="{{ route('user.changePassword') }}" class="password-form">
-                            @csrf
 
-                            <label>Password Lama</label>
-                            <input type="password" name="old_password" required>
+function closeAddressModal() {
+    document.getElementById("modalAddress").style.display = "none";
+}
 
-                            <label>Password Baru</label>
-                            <input type="password" name="new_password" required>
+// dipanggil tombol "Simpan"
+function submitAddress() {
+    if (editingAddressId) {
+        updateAddress(editingAddressId);
+    } else {
+        saveAddress();
+    }
+}
 
-                            <label>Konfirmasi Password Baru</label>
-                            <input type="password" name="new_password_confirmation" required>
+// kumpulkan data dari form modal
+function collectAddressForm() {
+    return {
+        _token: "{{ csrf_token() }}",
+        label: document.getElementById("label_alamat").value,
+        provinsi_id: document.getElementById("provinsi").value,
+        provinsi_name: document.querySelector("#provinsi option:checked")?.textContent || "",
+        kabupaten_id: document.getElementById("kabupaten").value,
+        kabupaten_name: document.querySelector("#kabupaten option:checked")?.textContent || "",
+        kecamatan_id: document.getElementById("kecamatan").value,
+        kecamatan_name: document.querySelector("#kecamatan option:checked")?.textContent || "",
+        kelurahan_id: document.getElementById("kelurahan").value,
+        kelurahan_name: document.querySelector("#kelurahan option:checked")?.textContent || "",
+        kode_pos: document.getElementById("kode_pos").value,
+        alamat_lengkap: document.getElementById("alamat").value,
+        nama_penerima: document.getElementById("nama").value,
+        no_hp: document.getElementById("nohp").value
+    };
+}
 
-                            <button type="submit" class="btn-save">Simpan Perubahan</button>
-                        </form>
-                    `;
-                }
-                  // ==== TRANSAKSI (tambah bagian ini) ====
-        else if (type === "transaksi") {
+function saveAddress() {
+    const data = collectAddressForm();
 
-            contentArea.innerHTML = `
-                <h3>Daftar Transaksi</h3>
+    fetch("{{ route('user.address.save') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (!res.success) return alert("Gagal menyimpan alamat");
+        closeAddressModal();
+        loadAddressList();
+    });
+}
 
-                <div class="invoice-box" style="
-                    padding:15px;border:1px solid #ddd;border-radius:12px;margin-top:10px;
-                ">
-                    <h4>Invoice #INV-001234</h4>
-                    <p><strong>Tanggal:</strong> 10 Desember 2025</p>
-                    <p><strong>Status:</strong> Sedang dikirim</p>
+function updateAddress(id) {
+    let data = collectAddressForm();
 
-                    <hr>
+    fetch(`/user/address/update/${id}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (!res.success) return alert("Gagal mengedit alamat");
+        closeAddressModal();
+        loadAddressList();
+    });
+}
 
-                    <p><strong>Produk:</strong> Kursi Kayu Minimalis</p>
-                    <p><strong>Total:</strong> Rp 750.000</p>
+// ==== DIPANGGIL DARI address-list.blade ====
+function editAddress(id) {
+    console.log("EDIT mode. ID =", id); // Debug
+    openAddressModal(id);
+}
 
-                    <hr>
+function deleteAddress(id) {
+    if (!confirm("Hapus alamat ini?")) return;
 
-                    <h4>Lacak Pesanan</h4>
-                    <p><strong>Nomor Resi:</strong> JP123456789ID</p>
-
-                    <button style="
-                        padding:8px 15px;border:none;background:#3aaaf9;color:#fff;
-                        border-radius:8px;cursor:pointer;margin-top:8px;
-                    " onclick="trackOrder()">Lacak Sekarang</button>
-                </div>
-            `;
+    fetch(`/user/address/delete/${id}`, {
+        method: "DELETE",
+        headers: {
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
         }
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (!res.success) return alert("Gagal menghapus alamat");
+        loadAddressList();
+    });
+}
+
+// ==== API WILAYAH (dropdown berjenjang) ====
+
+// PROVINSI
+function loadProvinsi(callback) {
+    fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
+        .then(r => r.json())
+        .then(data => {
+            const prov = document.getElementById("provinsi");
+            prov.innerHTML = "<option value=''>Pilih Provinsi</option>";
+            data.forEach(p => {
+                prov.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+            });
+            if (callback) callback();
+        });
+}
+
+// KABUPATEN
+function loadKabupaten(provId, callback) {
+    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`)
+        .then(r => r.json())
+        .then(data => {
+            const kab = document.getElementById("kabupaten");
+            kab.innerHTML = "<option value=''>Pilih Kabupaten</option>";
+            data.forEach(k => {
+                kab.innerHTML += `<option value="${k.id}">${k.name}</option>`;
+            });
+            if (callback) callback();
+        });
+}
+
+// KECAMATAN
+function loadKecamatan(kabId, callback) {
+    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabId}.json`)
+        .then(r => r.json())
+        .then(data => {
+            const kec = document.getElementById("kecamatan");
+            kec.innerHTML = "<option value=''>Pilih Kecamatan</option>";
+            data.forEach(c => {
+                kec.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+            });
+            if (callback) callback();
+        });
+}
+
+// KELURAHAN
+function loadKelurahan(kecId, callback) {
+    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecId}.json`)
+        .then(r => r.json())
+        .then(data => {
+            const kel = document.getElementById("kelurahan");
+            kel.innerHTML = "<option value=''>Pilih Kelurahan</option>";
+            data.forEach(v => {
+                kel.innerHTML += `<option value="${v.id}">${v.name}</option>`;
+            });
+            if (callback) callback();
+        });
+}
+
+// pasang listener perubahan dropdown (sekali saja)
+document.addEventListener("DOMContentLoaded", () => {
+    const prov = document.getElementById("provinsi");
+    const kab  = document.getElementById("kabupaten");
+    const kec  = document.getElementById("kecamatan");
+
+    if (prov) {
+        prov.addEventListener("change", function () {
+            const id = this.value;
+            if (!id) {
+                document.getElementById("kabupaten").innerHTML = "<option value=''>Pilih Kabupaten</option>";
+                document.getElementById("kecamatan").innerHTML = "<option value=''>Pilih Kecamatan</option>";
+                document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
+                return;
+            }
+            loadKabupaten(id, () => {
+                document.getElementById("kecamatan").innerHTML = "<option value=''>Pilih Kecamatan</option>";
+                document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
             });
         });
+    }
 
-
-        function toggleAddress() {
-            const form = document.getElementById("addressForm");
-            form.style.display = form.style.display === "none" ? "block" : "none";
-        }
-
-        function closeAddressModal() {
-            document.getElementById("modalAddress").style.display = "none";
-        }
-
-        let savedAddress = {};
-
-        function loadAddressList() {
-            fetch("{{ route('user.address.list') }}")
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById("addressList").innerHTML = html;
-                });
-        }
-
-        function editAddress(id) {
-
-            editingAddressId = id; // <==== FIX PENTING
-
-            fetch(`/user/address/get/${id}`)
-                .then(r => r.json())
-                .then(address => {
-
-                    document.getElementById("modalAddress").style.display = "flex";
-
-                    document.getElementById("label_alamat").value = address.label;
-                    document.getElementById("kode_pos").value = address.kode_pos;
-                    document.getElementById("alamat").value = address.alamat_lengkap;
-                    document.getElementById("nama").value = address.nama_penerima;
-                    document.getElementById("nohp").value = address.no_hp;
-
-                    loadProvinsi(() => {
-                        document.getElementById("provinsi").value = address.provinsi_id;
-
-                        loadKabupaten(address.provinsi_id, () => {
-                            document.getElementById("kabupaten").value = address.kabupaten_id;
-
-                            loadKecamatan(address.kabupaten_id, () => {
-                                document.getElementById("kecamatan").value = address.kecamatan_id;
-
-                                loadKelurahan(address.kecamatan_id, () => {
-                                    document.getElementById("kelurahan").value = address.kelurahan_id;
-                                });
-                            });
-                        });
-                    });
-                });
-        }
-
-        function submitAddress() {
-            if (editingAddressId) {
-                updateAddress(editingAddressId);
-            } else {
-                saveAddress();
+    if (kab) {
+        kab.addEventListener("change", function () {
+            const id = this.value;
+            if (!id) {
+                document.getElementById("kecamatan").innerHTML = "<option value=''>Pilih Kecamatan</option>";
+                document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
+                return;
             }
-        }
-
-
-
-        function updateAddress(id) {
-
-            let data = {
-                label: document.getElementById("label_alamat").value,
-
-                provinsi_id: document.getElementById("provinsi").value,
-                provinsi_name: document.querySelector("#provinsi option:checked").textContent,
-
-                kabupaten_id: document.getElementById("kabupaten").value,
-                kabupaten_name: document.querySelector("#kabupaten option:checked").textContent,
-
-                kecamatan_id: document.getElementById("kecamatan").value,
-                kecamatan_name: document.querySelector("#kecamatan option:checked").textContent,
-
-                kelurahan_id: document.getElementById("kelurahan").value,
-                kelurahan_name: document.querySelector("#kelurahan option:checked").textContent,
-
-                kode_pos: document.getElementById("kode_pos").value,
-                alamat_lengkap: document.getElementById("alamat").value,
-                nama_penerima: document.getElementById("nama").value,
-                no_hp: document.getElementById("nohp").value,
-
-                _token: "{{ csrf_token() }}"
-            };
-
-
-            fetch(`/user/address/update/${id}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (!res.success) return alert("Gagal mengedit alamat!");
-
-                closeAddressModal();
-
-                // perbarui text pada dropdown / card
-                loadAddressList();
-
+            loadKecamatan(id, () => {
+                document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
             });
-        }
+        });
+    }
 
-
-
-
-        function saveAddress() {
-            let data = {
-                label: document.getElementById("label_alamat").value,
-                provinsi_id: document.getElementById("provinsi").value,
-                provinsi_name: document.querySelector("#provinsi option:checked").textContent,
-
-                kabupaten_id: document.getElementById("kabupaten").value,
-                kabupaten_name: document.querySelector("#kabupaten option:checked").textContent,
-
-                kecamatan_id: document.getElementById("kecamatan").value,
-                kecamatan_name: document.querySelector("#kecamatan option:checked").textContent,
-
-                kelurahan_id: document.getElementById("kelurahan").value,
-                kelurahan_name: document.querySelector("#kelurahan option:checked").textContent,
-
-                kode_pos: document.getElementById("kode_pos").value,
-                alamat_lengkap: document.getElementById("alamat").value,
-                nama_penerima: document.getElementById("nama").value,
-                no_hp: document.getElementById("nohp").value,
-
-                _token: "{{ csrf_token() }}"
-            };
-
-            fetch("{{ route('user.address.save') }}", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    closeAddressModal();
-                    loadAddressList();   // <===== UPDATE UI TANPA REFRESH
-                } else {
-                    alert("Gagal menyimpan alamat");
-                }
-            });
-        }
-
-        function deleteAddress(id) {
-            if (!confirm("Hapus alamat ini?")) return;
-
-            fetch(`/user/address/delete/${id}`, {
-                method: "DELETE",
-                headers: {
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                }
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    loadAddressList();
-                } else {
-                    alert("Gagal menghapus alamat");
-                }
-            });
-        }
-
-    </script>
-
-    <script>
-        function loadProvinsi(callback) {
-            fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
-                .then(r => r.json())
-                .then(data => {
-                    let prov = document.getElementById("provinsi");
-                    prov.innerHTML = "<option value=''>Pilih Provinsi</option>";
-                    data.forEach(p => prov.innerHTML += `<option value="${p.id}">${p.name}</option>`);
-                    if (callback) callback();
-                });
-        }
-
-        function loadKabupaten(provID, callback) {
-            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provID}.json`)
-                .then(r => r.json())
-                .then(data => {
-                    let kab = document.getElementById("kabupaten");
-                    kab.innerHTML = "<option value=''>Pilih Kabupaten</option>";
-                    data.forEach(k => kab.innerHTML += `<option value="${k.id}">${k.name}</option>`);
-                    if (callback) callback();
-                });
-        }
-
-        function loadKecamatan(kabID, callback) {
-            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabID}.json`)
-                .then(r => r.json())
-                .then(data => {
-                    let kec = document.getElementById("kecamatan");
-                    kec.innerHTML = "<option value=''>Pilih Kecamatan</option>";
-                    data.forEach(c => kec.innerHTML += `<option value="${c.id}">${c.name}</option>`);
-                    if (callback) callback();
-                });
-        }
-
-        function loadKelurahan(kecID, callback) {
-            fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecID}.json`)
-                .then(r => r.json())
-                .then(data => {
-                    let kel = document.getElementById("kelurahan");
-                    kel.innerHTML = "<option value=''>Pilih Kelurahan</option>";
-                    data.forEach(v => kel.innerHTML += `<option value="${v.id}">${v.name}</option>`);
-                    if (callback) callback();
-                });
-        }
-
-    </script>
-
-    <script>
-        function initWilayahSelect() {
-            // Fetch Provinsi
-            fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
-                .then(res => res.json())
-                .then(data => {
-                    let provinsi = document.getElementById("provinsi");
-                    if (!provinsi) return;
-                    provinsi.innerHTML = "<option value=''>Pilih Provinsi</option>";
-                    data.forEach(p => {
-                        provinsi.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-                    });
-                });
-
-            // Provinsi → Kabupaten
-            document.addEventListener("change", function (e) {
-                if (e.target.id === "provinsi") {
-                    let provID = e.target.value;
-
-                    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provID}.json`)
-                        .then(res => res.json())
-                        .then(data => {
-                            let kab = document.getElementById("kabupaten");
-                            kab.innerHTML = "<option value=''>Pilih Kabupaten/Kota</option>";
-                            data.forEach(k => {
-                                kab.innerHTML += `<option value="${k.id}">${k.name}</option>`;
-                            });
-                        });
-                }
-            });
-
-            // Kabupaten → Kecamatan
-            document.addEventListener("change", function (e) {
-                if (e.target.id === "kabupaten") {
-                    let kabID = e.target.value;
-
-                    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabID}.json`)
-                        .then(res => res.json())
-                        .then(data => {
-                            let kec = document.getElementById("kecamatan");
-                            kec.innerHTML = "<option value=''>Pilih Kecamatan</option>";
-                            data.forEach(c => {
-                                kec.innerHTML += `<option value="${c.id}">${c.name}</option>`;
-                            });
-                        });
-                }
-            });
-
-            // Kecamatan → Kelurahan
-            document.addEventListener("change", function (e) {
-                if (e.target.id === "kecamatan") {
-                    let kecID = e.target.value;
-
-                    fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecID}.json`)
-                        .then(res => res.json())
-                        .then(data => {
-                            let kel = document.getElementById("kelurahan");
-                            kel.innerHTML = "<option value=''>Pilih Kelurahan</option>";
-                            data.forEach(d => {
-                                kel.innerHTML += `<option value="${d.id}">${d.name}</option>`;
-                            });
-                        });
-                }
-            });
-        }
-
-        let editingAddressId = null;   // global di atas semua fungsi
-
-        function resetAddressForm() {
-            document.getElementById("label_alamat").value = "";
-            document.getElementById("alamat").value = "";
-            document.getElementById("nama").value = "";
-            document.getElementById("nohp").value = "";
-            document.getElementById("kode_pos").value = "";
-
-            // Reset dropdown wilayah
-            document.getElementById("provinsi").innerHTML = "<option value=''>Pilih Provinsi</option>";
-            document.getElementById("kabupaten").innerHTML = "<option value=''>Pilih Kabupaten</option>";
-            document.getElementById("kecamatan").innerHTML = "<option value=''>Pilih Kecamatan</option>";
-            document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
-
-            // Load ulang provinsi
-            loadProvinsi();
-        }
-
-
-        function openAddressModal(addressId = null) {
-
-            if (!addressId) {
-                // MODE TAMBAH → RESET STATE
-                editingAddressId = null;
-                resetAddressForm();
-            } else {
-                // MODE EDIT → SIMPAN ID ALAMAT
-                editingAddressId = addressId;
-
-                fetch(`/user/address/get/${addressId}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        document.getElementById("label_alamat").value = data.label;
-
-                        loadProvinsi(() => {
-                            document.getElementById("provinsi").value = data.provinsi_id;
-
-                            loadKabupaten(data.provinsi_id, () => {
-                                document.getElementById("kabupaten").value = data.kabupaten_id;
-
-                                loadKecamatan(data.kabupaten_id, () => {
-                                    document.getElementById("kecamatan").value = data.kecamatan_id;
-
-                                    loadKelurahan(data.kecamatan_id, () => {
-                                        document.getElementById("kelurahan").value = data.kelurahan_id;
-                                    });
-                                });
-                            });
-                        });
-
-                        document.getElementById("alamat").value = data.alamat_lengkap;
-                        document.getElementById("nama").value = data.nama_penerima;
-                        document.getElementById("nohp").value = data.no_hp;
-                        document.getElementById("kode_pos").value = data.kode_pos;
-                    });
+    if (kec) {
+        kec.addEventListener("change", function () {
+            const id = this.value;
+            if (!id) {
+                document.getElementById("kelurahan").innerHTML = "<option value=''>Pilih Kelurahan</option>";
+                return;
             }
+            loadKelurahan(id);
+        });
+    }
 
-            document.getElementById("modalAddress").style.display = "flex";
-        }
+    // optional: otomatis buka tab Alamat Pengiriman saat pertama kali
+    // loadAddressPage();
+});
+</script>
 
-
-
-    </script>
-    </main>  
-@include('partials.footer') 
 </body>
 </html>

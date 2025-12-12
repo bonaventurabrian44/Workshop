@@ -9,6 +9,9 @@ use App\Models\Invoice;
 use App\Models\InvoiceDetail;
 use App\Models\Address;
 use Illuminate\Support\Facades\DB;
+use Midtrans\Config;
+use Midtrans\Snap;
+use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
@@ -32,59 +35,73 @@ class CheckoutController extends Controller
     public function pay(Request $request)
     {
         $user = auth()->user();
-        $cart = Cart::with('items.product')->where('user_id', $user->id)->first();
+        $cart = $user->cart()->with('items.product')->first();
 
-        if (!$cart || $cart->items->count() == 0) {
-            return response()->json(['success' => false, 'message' => 'Keranjang kosong']);
-        }
-
-        $total = $cart->items->sum(fn($i) => $i->price * $i->quantity);
-
-        // Create invoice
-        $invoice = Invoice::create([
-            'invoice_code' => "INV-" . strtoupper(uniqid()),
-            'user_id' => $user->id,
-            'total_amount' => $total,
-            'status' => 'pending'
-        ]);
-
-        foreach ($cart->items as $item) {
-            InvoiceDetail::create([
-                'invoice_id' => $invoice->id,
-                'product_id' => $item->product_id,
-                'price' => $item->price,
-                'quantity' => $item->quantity,
-                'subtotal' => $item->price * $item->quantity
+        if (!$cart || $cart->items->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cart kosong'
             ]);
         }
 
-        // Hapus cart
-        CartItem::where('cart_id', $cart->id)->delete();
+        DB::beginTransaction();
 
-        // Midtrans token
-        \Midtrans\Config::$serverKey = env('MIDTRANS_SERVER_KEY');
-        \Midtrans\Config::$isProduction = false;
-        \Midtrans\Config::$isSanitized = true;
+        try {
+            $total = $cart->items->sum(fn($i) => $i->price * $i->quantity);
 
-        $params = [
-            'transaction_details' => [
-                'order_id' => $invoice->invoice_code,
-                'gross_amount' => $total,
-            ],
-            'customer_details' => [
-                'first_name' => $user->fullname ?? $user->name,
-                'email' => $user->email,
-            ]
-        ];
+            $invoice = Invoice::create([
+                'user_id' => $user->id,
+                'address_id' => $request->address_id,
+                'order_number' => 'INV-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                'total_amount' => $total,
+                'status' => 'pending',
+            ]);
 
-        $snapToken = \Midtrans\Snap::getSnapToken($params);
+            // 🔥 SIMPAN DETAIL PRODUK
+            foreach ($cart->items as $item) {
+                InvoiceDetail::create([
+                    'invoice_id' => $invoice->id,
+                    'product_id' => $item->product_id,
+                    'price' => $item->price,
+                    'quantity' => $item->quantity,
+                    'subtotal' => $item->price * $item->quantity,
+                ]);
+            }
 
-        return response()->json([
-            'success' => true,
-            'invoice_id' => $invoice->id,
-            'snap_token' => $snapToken
-        ]);
+            // Midtrans
+            \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            \Midtrans\Config::$isProduction = config('midtrans.is_production');
+
+            $snapToken = \Midtrans\Snap::getSnapToken([
+                'transaction_details' => [
+                    'order_id' => $invoice->order_number,
+                    'gross_amount' => $total,
+                ],
+                'customer_details' => [
+                    'first_name' => $user->name,
+                    'email' => $user->email,
+                ],
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'snap_token' => $snapToken,
+                'invoice_id' => $invoice->id
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
+
+
+
 
 
 
